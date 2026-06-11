@@ -1,3 +1,5 @@
+import type { FarmCycle } from '../../types'
+import HarvestModal from '../../components/ui/HarvestModal'
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { getFarmCycles, createFarmCycle } from '../../api/farms'
@@ -28,7 +30,7 @@ export default function FarmsPage() {
     stockedAt: '',
     expectedHarvestAt: '',
   })
-
+const [harvestingCycle, setHarvestingCycle] = useState<FarmCycle | null>(null)
   const { data: cycles, isLoading, error } = useQuery({
     queryKey: ['farms', FARMER_ID],
     queryFn: () => getFarmCycles(FARMER_ID),
@@ -266,17 +268,29 @@ export default function FarmsPage() {
                   </div>
                 </div>
 
-                {cycle.status === 'Active' && (
-                  <span className="ml-4 px-4 py-2 bg-amber-100 text-amber-700
-                    text-sm font-medium rounded-lg">
-                    Active
-                  </span>
-                )}
+                  {cycle.status === 'Active' && (
+                    <button
+                      onClick={() => setHarvestingCycle(cycle)}
+                      className="ml-4 px-4 py-2 bg-amber-500 text-white
+                        text-sm font-semibold rounded-lg hover:bg-amber-600
+                        transition-colors whitespace-nowrap"
+                    >
+                      🌾 Record Harvest
+                    </button>
+                  )}
               </div>
             </div>
           ))}
         </div>
       )}
+
+      {harvestingCycle && (
+  <HarvestModal
+    cycle={harvestingCycle}
+    farmerId={FARMER_ID}
+    onClose={() => setHarvestingCycle(null)}
+  />
+)}
     </div>
   )
 }
